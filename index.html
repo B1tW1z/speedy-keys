@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpeedyKeys — Premium Typing Speed Tester</title>
+    <meta name="description" content="A premium typing speed tester inspired by Monkeytype and Keybr with real-time analytics, heatmaps, and learning modes.">
+    <link rel="stylesheet" href="style.css?v=2.0.0">
+</head>
+<body>
+
+<header>
+    <div class="logo" id="logo-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6.01" y2="8"/><line x1="10" y1="8" x2="10.01" y2="8"/><line x1="14" y1="8" x2="14.01" y2="8"/><line x1="18" y1="8" x2="18.01" y2="8"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/><line x1="7" y1="16" x2="17" y2="16"/><line x1="10" y1="12" x2="10.01" y2="12"/><line x1="14" y1="12" x2="14.01" y2="12"/></svg>
+        <span class="accent">speedy</span>keys
+    </div>
+</header>
+
+<main>
+    <div class="config-panel">
+        <div class="config-group" id="mode-selector">
+            <span class="label">mode</span>
+            <button class="config-btn active" data-mode="standard">standard</button>
+            <button class="config-btn" data-mode="keybr">keybr</button>
+            <button class="config-btn" data-mode="custom">custom</button>
+        </div>
+        <div class="config-group" id="limit-selector">
+            <span class="label clickable" id="limit-label">time</span>
+            <div id="time-options" class="options-subgroup">
+                <button class="config-btn active" data-limit="15">15</button>
+                <button class="config-btn" data-limit="30">30</button>
+                <button class="config-btn" data-limit="60">60</button>
+                <button class="config-btn" data-limit="120">120</button>
+            </div>
+            <div id="words-options" class="options-subgroup hidden">
+                <button class="config-btn" data-limit="10">10</button>
+                <button class="config-btn active" data-limit="25">25</button>
+                <button class="config-btn" data-limit="50">50</button>
+                <button class="config-btn" data-limit="100">100</button>
+            </div>
+            <div id="keybr-options" class="options-subgroup hidden">
+                <button class="config-btn active" data-level="1">1</button>
+                <button class="config-btn" data-level="2">2</button>
+                <button class="config-btn" data-level="3">3</button>
+                <button class="config-btn" data-level="4">4</button>
+                <button class="config-btn" data-level="5">5</button>
+                <button class="config-btn" data-level="6">6</button>
+                <span class="keybr-chars" id="keybr-level-info">(e, n, i, t, r)</span>
+            </div>
+            <div id="custom-options" class="options-subgroup hidden">
+                <button class="config-btn" id="change-custom-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>edit text
+                </button>
+            </div>
+        </div>
+        <div class="config-group" id="difficulty-selector">
+            <span class="label">difficulty</span>
+            <button class="config-btn active" data-difficulty="normal">normal</button>
+            <button class="config-btn" data-difficulty="sudden">sudden death</button>
+        </div>
+        <div class="config-group" id="caret-selector">
+            <span class="label">caret</span>
+            <button class="config-btn active" data-caret="line">line</button>
+            <button class="config-btn" data-caret="block">block</button>
+            <button class="config-btn" data-caret="underline">underline</button>
+        </div>
+        <div class="config-group" id="layout-selector">
+            <span class="label">layout</span>
+            <button class="config-btn active" data-layout="qwerty">qwerty</button>
+            <button class="config-btn" data-layout="colemak">colemak</button>
+            <button class="config-btn" data-layout="dvorak">dvorak</button>
+        </div>
+        <div class="config-group">
+            <span class="label">sound</span>
+            <label class="switch"><input type="checkbox" id="sound-toggle" checked><span class="slider-toggle"></span></label>
+        </div>
+    </div>
+
+    <!-- Live Stats -->
+    <div class="live-stats">
+        <div><span class="stat-val" id="timer-val">15</span><span class="stat-unit" id="timer-unit">s</span></div>
+        <div id="wpm-live" class="hidden"><span class="stat-val" id="wpm-val">0</span><span class="stat-unit">wpm</span></div>
+        <div id="acc-live" class="hidden"><span class="stat-val" id="acc-val">100</span><span class="stat-unit">%</span></div>
+        <div id="streak-live" class="hidden"><span class="stat-val" id="streak-val">0</span><span class="stat-unit">streak</span></div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar-wrap" id="progress-wrap">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Caps Lock Warning -->
+    <div class="caps-warning hidden" id="caps-warning">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Caps Lock is ON
+    </div>
+
+    <!-- Keybr Focus Panel -->
+    <div class="keybr-focus-panel hidden" id="keybr-focus-panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Focus Keys:</span>
+        <div id="focus-keys-list" class="focus-keys-list"></div>
+    </div>
+
+    <!-- Typing Arena -->
+    <div class="typing-container" id="typing-container" tabindex="0">
+        <div class="focus-overlay" id="focus-overlay">
+            <div class="focus-message">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-md"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <span>Click here or press any key to start</span>
+            </div>
+        </div>
+        <div class="typing-arena" id="typing-arena">
+            <div class="caret style-line" id="caret"></div>
+            <div class="words-wrapper" id="words-wrapper"></div>
+        </div>
+        <input type="text" id="typing-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus>
+    </div>
+
+    <!-- Virtual Keyboard -->
+    <div class="keyboard-container" id="virtual-keyboard"></div>
+
+    <!-- Control Bar -->
+    <div class="control-bar">
+        <button class="btn-action" id="restart-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            restart
+        </button>
+        <span class="hint-badge">tab / esc</span>
+    </div>
+
+    <!-- Results -->
+    <div class="results-modal" id="results-modal">
+        <div class="results-grid">
+            <div class="summary-stats">
+                <div class="stat-box"><span class="title">wpm</span><span class="value" id="res-wpm">0</span><span class="sub" id="res-raw-wpm">raw: 0</span></div>
+                <div class="stat-box"><span class="title">accuracy</span><span class="value" id="res-acc">0%</span><span class="sub" id="res-err-count">errors: 0</span></div>
+                <div class="stat-box"><span class="title">test type</span><span class="value small" id="res-type">time 15s</span><span class="sub" id="res-layout-name">layout: qwerty</span></div>
+                <div class="stat-box pb-box"><span class="title">personal best</span><span class="value pb-val" id="res-pb">—</span><span class="sub" id="res-pb-label">wpm</span></div>
+            </div>
+            <div class="chart-wrapper"><canvas id="stats-chart"></canvas></div>
+        </div>
+        <div class="results-actions">
+            <button class="btn-action" id="res-restart-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                practice again
+            </button>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="theme-dropdown">
+        <button class="theme-select-btn" id="theme-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm"><path d="M12 22C17.52 22 22 17.52 22 12S17.52 2 12 2 2 6.48 2 12c0 2.73 1.09 5.2 2.86 7h0V20c0 1.1.9 2 2 2h5.14z"/><circle cx="7.5" cy="10.5" r="1.5" fill="currentColor"/><circle cx="11.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="16.5" cy="9.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="14.5" r="1.5" fill="currentColor"/></svg>
+            theme: <span id="theme-active-name" class="accent">default</span>
+        </button>
+        <div class="theme-menu" id="theme-menu">
+            <button class="theme-menu-item active" data-theme="default"><span class="dot" style="background:#e2b714"></span>default</button>
+            <button class="theme-menu-item" data-theme="carbon"><span class="dot" style="background:#f5793a"></span>carbon</button>
+            <button class="theme-menu-item" data-theme="cyberpunk"><span class="dot" style="background:#ffee00"></span>cyberpunk</button>
+            <button class="theme-menu-item" data-theme="lavender"><span class="dot" style="background:#b388ff"></span>lavender</button>
+            <button class="theme-menu-item" data-theme="matrix"><span class="dot" style="background:#00ff41"></span>matrix</button>
+            <button class="theme-menu-item" data-theme="sakura"><span class="dot" style="background:#d4a373"></span>sakura</button>
+        </div>
+    </div>
+    <div class="footer-links">
+        <span>ESC / TAB to reset</span>
+        <span>speedykeys &copy; 2026</span>
+    </div>
+</footer>
+
+<!-- Custom Text Modal -->
+<div class="modal-overlay" id="custom-text-modal">
+    <div class="modal-card">
+        <h3>Custom Text Practice</h3>
+        <p>Paste or type your own text to practice.</p>
+        <textarea id="custom-text-input" placeholder="Paste your text here..."></textarea>
+        <div class="modal-buttons">
+            <button class="btn-action" id="custom-text-cancel">cancel</button>
+            <button class="btn-action accent-btn" id="custom-text-save">apply</button>
+        </div>
+    </div>
+</div>
+
+<script src="app.js?v=2.0.0"></script>
+</body>
+</html>
